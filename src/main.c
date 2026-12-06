@@ -1,34 +1,3 @@
-#include <stdint.h>
-#include <assert.h>
-
-#define internal static
-#define local_persist static
-#define global static
-
-typedef void VoidProc(void);
-
-typedef uint8_t U8;
-typedef uint16_t U16;
-typedef uint32_t U32;
-typedef uint64_t U64;
-typedef int8_t I8;
-typedef int16_t I16;
-typedef int32_t I32;
-typedef int64_t I64;
-
-typedef I8 B8;
-typedef I16 B16;
-typedef I32 B32;
-typedef I64 B64;
-
-typedef float F32;
-typedef double F64;
-
-#define true 1
-#define false 0
-
-global U64 page_size;
-
 #include "base_inc.h"
 #include "base_inc.c"
 
@@ -45,6 +14,8 @@ struct CmdLine {
     U64 capacity;
 };
 
+// TODO: da_init ?? mem alloc + custom capacity
+// TODO: finish da_append
 // NOTE:(nb) explicit parameter names
 #define da_append_ex(arena, da, first, count, capacity) \
 do { \
@@ -77,7 +48,7 @@ int main(int argc, char **argv)
     CmdLine cmd_line = {0};
     Arena cmd_arena = {0};
     B32 success = arena_init(&cmd_arena, KiB(64), MiB(64));
-    assert(success);
+    Assert(success);
 
     if (argc > 1) {
         for (int i = 1; i < argc; ++i) {

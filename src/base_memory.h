@@ -1,6 +1,8 @@
 #ifndef BASE_MEMORY_H_
 #define BASE_MEMORY_H_
 
+global U64 page_size;
+
 // -nb: OS-specific impl
 
 /**
@@ -22,5 +24,17 @@ internal inline void mem_zero(void *ptr, U64 size)
 {
     memset(ptr, 0, size);
 }
+
+#if BUILD_DEBUG && defined(__has_feature)
+#   if __has_feature(address_sanitizer) || defined(__SANITIZE_ADDRESS__)
+        C_LINKAGE void __asan_poison_memory_region(void const volatile *addr, size_t size);
+        C_LINKAGE void __asan_unpoison_memory_region(void const volatile *addr, size_t size);
+#       define AsanPoisonMemoryRegion(addr, size)   __asan_poison_memory_region((addr), (size))
+#       define AsanUnpoisonMemoryRegion(addr, size) __asan_unpoison_memory_region((addr), (size))
+#   else
+#       define AsanPoisonMemoryRegion(addr, size)   ((void)(addr), (void)(size))
+#       define AsanUnpoisonMemoryRegion(addr, size) ((void)(addr), (void)(size))
+#   endif
+#endif
 
 #endif  // BASE_MEMORY_H_
