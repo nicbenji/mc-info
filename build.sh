@@ -9,8 +9,7 @@ LIBS=""
 COMPILE_FLAGS="-DBUILD_DEBUG=1"
 DEBUG_FLAGS="-g3 -ggdb -O0 -fsanitize=address,undefined"
 OPTIMIZATION_FLAGS="-fbuiltin -fno-exceptions -fno-rtti -fno-omit-frame-pointer"
-WARNINGS="-Wall -Werror=vla -Wextra -pedantic -Wshadow -Wsign-conversion -Wno-undef
-    -Wno-unused-function -Wno-unused-variable"
+WARNINGS="-Wall -Wextra -pedantic -Werror=vla -Wshadow -Wsign-conversion -Wno-unused-function"
 
 if [[ ! -d $BUILD_PATH ]]; then
     mkdir $BUILD_PATH

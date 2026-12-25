@@ -1,61 +1,48 @@
 #include "base_inc.h"
 #include "base_inc.c"
+#include <stdio.h>
 
-typedef struct Str8View Str8View;
-struct Str8View {
-    U8 *begin;
-    U64 len;
-};
-
-typedef struct CmdLine CmdLine;
-struct CmdLine {
-    Str8View *first;
-    U64 count;
-    U64 capacity;
-};
-
-// TODO: da_init ?? mem alloc + custom capacity
-// TODO: finish da_append
-// NOTE:(nb) explicit parameter names
-#define da_append_ex(arena, da, first, count, capacity) \
-do { \
-    if ((da)->count == (da)->capacity) { \
-        (da)->capacity *= 2; \
-    } \
+#define da_init(arena, da, T, initial_capacity) do { \
+    Assert(initial_capacity > 0); \
+    (da)->count = 0; \
+    (da)->capacity = (initial_capacity); \
+    (da)->data = arena_push_zero(arena, T, (da)->capacity); \
 } while (0)
 
-#define da_append(arena, da) da_append_ex(arena, da, first, count, capacity)
-
-internal U64 cstr8_len(U8 *cstr)
-{
-    U64 len = 0;
-    U8 *ptr = cstr;
-    for (; *ptr != '\0'; ++ptr) {
-        ++len;
-    }
-    return len;
-}
-
-internal Str8View str8v_from_cstr(const char *cstr)
-{
-    Str8View result = { (U8 *)cstr, cstr8_len((U8 *)cstr) };
-    return result;
-}
+#define da_append(arena, da, T, item) do { \
+    Assert((da)->capacity > 0); \
+    if ((da)->count >= (da)->capacity) { \
+        (da)->capacity *= 2; \
+        (da)->data = arena_push_zero(arena, T, (da)->capacity); \
+    } \
+    (da)->data[(da)->count++] = (item); \
+} while (0)
 
 int main(int argc, char **argv)
 {
-    page_size = sys_get_page_size();
-    CmdLine cmd_line = {0};
-    Arena cmd_arena = {0};
-    B32 success = arena_init(&cmd_arena, KiB(64), MiB(64));
-    Assert(success);
+    sys_set_page_size();
+    ThreadContext *main_thread_ctx = thread_ctx_alloc();
+    thread_ctx_set(main_thread_ctx);
+
+    Arena cli_arena = arena_init(MiB(64), KiB(64));
+
+    Str8View *cli_args = arena_push_no_zero(&cli_arena, Str8View, (U64)(argc - 1));
 
     if (argc > 1) {
         for (int i = 1; i < argc; ++i) {
-            Str8View str8 = str8v_from_cstr(argv[i]);
-            da_append(&cmd_arena, &cmd_line);
+            Str8View arg = str8v_from_cstr(argv[i]);
+            cli_args[i - 1] = arg;
+            printf("%.*s\n", Str8vVargs(cli_args[i - 1]));
         }
     }
 
-    arena_free(&cmd_arena);
+    // TODO: validate amount of args/full-fledged cmd line parser?
+    Str8View source_code = file_read_all(&cli_arena, cli_args[0]);
+    if (str8v_equals(source_code, str8v_zero())) {
+        printf("Could not read file or file is empty.\n");
+    }
+    printf("%.*s\n", Str8vVargs(source_code));
+    // MC_Program program = mc_parse(source_code);
+
+    arena_free(&cli_arena);
 }

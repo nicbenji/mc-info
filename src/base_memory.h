@@ -12,7 +12,7 @@ global U64 page_size;
 #define KiB(amt) ((amt) * 1024)
 #define MiB(amt) (KiB(amt) * 1024)
 
-internal U64 sys_get_page_size(void);
+internal void sys_set_page_size(void);
 
 internal void *mem_reserve(U64 size);
 internal B32 mem_commit(void *ptr, U64 size);
@@ -20,10 +20,14 @@ internal void mem_decommit(void *ptr, U64 size);
 internal void mem_free(void *ptr, U64 size);
 
 #include <string.h>
-internal inline void mem_zero(void *ptr, U64 size)
-{
-    memset(ptr, 0, size);
-}
+#define MemCopy(dst, src, size) memmove(dst, src, size)
+
+#define MemSet(ptr, byte, size) memset(ptr, byte, size)
+#define MemZero(ptr, size) memset(ptr, 0, size)
+
+#define MemCompare(a, b, size) memcmp(a, b, size)
+#define MemEquals(a, b, size) (MemCompare(a, b, size) == 0)
+#define MemEqualsStruct(a, b, size) (MemCompare(a, b, sizeof(*(a))) == 0)
 
 #if BUILD_DEBUG && defined(__has_feature)
 #   if __has_feature(address_sanitizer) || defined(__SANITIZE_ADDRESS__)
@@ -37,4 +41,4 @@ internal inline void mem_zero(void *ptr, U64 size)
 #   endif
 #endif
 
-#endif  // BASE_MEMORY_H_
+#endif // BASE_MEMORY_H_

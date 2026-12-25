@@ -1,3 +1,6 @@
+#ifndef BASE_H_
+#define BASE_H_
+
 #include <stdint.h>
 
 #include <assert.h>
@@ -11,6 +14,8 @@
 #define internal static
 #define local_persist static
 #define global static
+
+#define thread_local __thread
 
 typedef void VoidProc(void);
 
@@ -34,6 +39,13 @@ typedef double F64;
 #define true 1
 #define false 0
 
+#define Max(x, y) (x > y ? x : y)
+#define Min(x, y) (x > y ? y : x)
+#define ClampTop(x, y) Min(x, y)
+#define ClampBot(x, y) Max(x, y)
+
+#define ArrayCount(arr) (sizeof(arr) / sizeof(*(arr)))
+
 #if defined(__cplusplus)
 # define C_LINKAGE_BEGIN extern "C" {
 # define C_LINKAGE_END }
@@ -43,4 +55,6 @@ typedef double F64;
 # define C_LINKAGE_END
 # define C_LINKAGE
 #endif
+
+#endif // BASE_H_
 
